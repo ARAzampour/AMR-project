@@ -122,6 +122,9 @@ for h=1:max_iter_measure
                 abs(p_E-p_E_prev)<5*v_tol && abs(p_e_o-p_e_prev)<5*v_tol
             break
         end
+        if mod(k,25) == 0
+            fprintf("inside loop iteration %3d\n",k);
+        end
     end
 
     value_err_n = a_prob_new*v_new_resh_n(1,:)'-c_e_new;
@@ -144,6 +147,9 @@ for h=1:max_iter_measure
         m_of_firms_old = (entry_o_lag*abs(value_err_o_prev)+entry_o_prev*abs(value_err_o))/...
             max(abs(value_err_o)+abs(value_err_o_prev),sqrt(eps));
         measure_adjust_o = 0.95*measure_adjust_o;
+    end
+    if mod(h,25) == 0
+        fprintf("Outside loop iteration %3d\n",h);
     end
     entry_n_prev = entry_n_lag;
     entry_o_prev = entry_o_lag;

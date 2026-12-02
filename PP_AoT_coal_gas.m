@@ -154,8 +154,8 @@ c_e_new     = c_e_new_pre_cc*0.5;  %%% the drop in the installation cost of the
 %%% Fuel use rose as well, and matching that rise would scale the coal
 %%% factor by about 1.42 and the gas factor by about 1.53. Those larger
 %%% shifts are not used. The gas increase is the price-only factor.
-e0_o_post       = e0_o*(2.25/0.750)^e_o_eps;%%%1.648
-e0_n_post_1990s = e0_n_1st*(3.444/1.662)^e_n_eps;
+e0_o_post       = e0_o*(5.25/0.750)^e_o_eps;%%%1.648
+e0_n_post_1990s = e0_n_1st*(4.8/1.662)^e_n_eps;
 e0_n_post_shale = e0_n_post_1990s*1.75; %%% shale boom, on top of the 1990s baseline
 
 
@@ -215,9 +215,9 @@ tech_dist_ss3 = 1;
 
 c_conver  = 20;
 conv_rate = 0.15;
-penalty_p = 1;
+penalty_p = 3.0;
 penalty_n = 1;
-penalty_o = 1;
+penalty_o = 0.25;
 
 n_pe = 10;
 p_e_n_grid_norm = p_input_grid(n_pe,1,sigma_p_n,rho_p_n);
@@ -291,11 +291,11 @@ c_e_new_vec1 = c_e_new + (c_e_new_pre_cc-c_e_new)*exp(linspace(0,-40,trans_t1));
 %%% Smooth baseline-supply path: at the 1985 level in year 1, exactly at
 %%% the 1999 level in year sec_trans_t, and flat after that. The cosine
 %%% has zero slope at both ends.
-supply_remain = 0.5*(1+cos(pi*linspace(0,1,sec_trans_t)));
+supply_remain = 0.5*(1+cos(pi*linspace(0,1,sec_trans_t-5)));
 e0_n_vec1    = e0_n_post_1990s + (e0_n_1st-e0_n_post_1990s)* ...
-    [supply_remain, zeros(1,trans_t1-sec_trans_t)];
+    [supply_remain, zeros(1,trans_t1-sec_trans_t+5)];
 e0_o_vec1    = e0_o_post + (e0_o-e0_o_post)* ...
-    [supply_remain, zeros(1,trans_t1-sec_trans_t)];
+    [supply_remain, zeros(1,trans_t1-sec_trans_t+5)];
 
 a_eff_n0    = a_grid_n0' .* max(1 - a_grow .* age_g', 0);
 a_eff_o0    = a_grid_old' .* max(1 - a_grow .* age_g', 0);
@@ -446,35 +446,35 @@ tech_path2 = (1+diff_gr2).^growth_line2*tech_dist_ss1;
 tech_path3 = (1+diff_gr3).^growth_line3*tech_dist_ss2;
 
 raw_fossil = struct;
-raw_fossil.dist_coal = [dist_o_all1(idx1,:);dist_o_all2(idx2,:);dist_o_all3(idx3,:)];
-raw_fossil.dist_gas = [dist_n_all1(idx1,:);dist_n_all2(idx2,:);dist_n_all3(idx3,:)];
+raw_fossil.dist_coal    = [dist_o_all1(idx1,:);dist_o_all2(idx2,:);dist_o_all3(idx3,:)];
+raw_fossil.dist_gas     = [dist_n_all1(idx1,:);dist_n_all2(idx2,:);dist_n_all3(idx3,:)];
 raw_fossil.measure_coal = [measure_vec_o1(idx1),measure_vec_o2(idx2),measure_vec_o3(idx3)];
-raw_fossil.measure_gas = [measure_vec_n1(idx1),measure_vec_n2(idx2),measure_vec_n3(idx3)];
-raw_fossil.entry_coal = [m_of_entry_o1(idx1),m_of_entry_o2(idx2),m_of_entry_o3(idx3)];
-raw_fossil.entry_gas = [m_of_entry_n1(idx1),m_of_entry_n2(idx2),m_of_entry_n3(idx3)];
-raw_fossil.grid_coal = [a_grid_mit1(:)./tech_path1(idx1),...
+raw_fossil.measure_gas  = [measure_vec_n1(idx1),measure_vec_n2(idx2),measure_vec_n3(idx3)];
+raw_fossil.entry_coal   = [m_of_entry_o1(idx1),m_of_entry_o2(idx2),m_of_entry_o3(idx3)];
+raw_fossil.entry_gas    = [m_of_entry_n1(idx1),m_of_entry_n2(idx2),m_of_entry_n3(idx3)];
+raw_fossil.grid_coal    = [a_grid_mit1(:)./tech_path1(idx1),...
     a_grid_mit2(:)./tech_path2(idx2),a_grid_mit3(:)./tech_path3(idx3)];
-raw_fossil.grid_gas = [a_grid_n_all1(:,idx1),a_grid_n_all2(:,idx2),a_grid_n_all3(:,idx3)];
-raw_fossil.prob_coal = [repmat(a_prob_mit1(:),1,numel(idx1)),...
+raw_fossil.grid_gas     = [a_grid_n_all1(:,idx1),a_grid_n_all2(:,idx2),a_grid_n_all3(:,idx3)];
+raw_fossil.prob_coal    = [repmat(a_prob_mit1(:),1,numel(idx1)),...
     repmat(a_prob_mit2(:),1,numel(idx2)),repmat(a_prob_mit3(:),1,numel(idx3))];
-raw_fossil.prob_gas = [a_prob_n_all1(:,idx1),a_prob_n_all2(:,idx2),a_prob_n_all3(:,idx3)];
-raw_fossil.price_coal = [p_e_o_vec1(idx1),p_e_o_vec2(idx2),p_e_o_vec3(idx3)];
-raw_fossil.price_gas = [p_e_n_vec1(idx1),p_e_n_vec2(idx2),p_e_n_vec3(idx3)];
+raw_fossil.prob_gas     = [a_prob_n_all1(:,idx1),a_prob_n_all2(:,idx2),a_prob_n_all3(:,idx3)];
+raw_fossil.price_coal   = [p_e_o_vec1(idx1),p_e_o_vec2(idx2),p_e_o_vec3(idx3)];
+raw_fossil.price_gas    = [p_e_n_vec1(idx1),p_e_n_vec2(idx2),p_e_n_vec3(idx3)];
 raw_fossil.quantity_coal = [input_all_o1(idx1+1);input_all_o2(idx2+1);input_all_o3(idx3+1)]';
 raw_fossil.quantity_gas = [input_all_n1(idx1+1);input_all_n2(idx2+1);input_all_n3(idx3+1)]';
-raw_fossil.p_E = p_E_path;
-raw_fossil.fco_coal = rat*fco_o;
-raw_fossil.fco_gas = rat*fco_n;
-raw_fossil.entry_cost_coal = rat*c_of_e;
-raw_fossil.entry_cost_gas = rat*[c_e_new_vec1(idx1),c_e_new_vec2(idx2),c_e_new_vec3(idx3)];
-raw_fossil.adopt_cost_coal = rat*c_of_a;
-raw_fossil.adopt_cost_gas = rat*[c_a_new_vec1(idx1),c_a_new_vec2(idx2),c_a_new_vec3(idx3)];
-raw_fossil.rho_p_coal = rho_p_o;
-raw_fossil.rho_p_gas = rho_p_n;
+raw_fossil.p_E          = p_E_path;
+raw_fossil.fco_coal     = rat*fco_o;
+raw_fossil.fco_gas      = rat*fco_n;
+raw_fossil.entry_cost_coal  = rat*c_of_e;
+raw_fossil.entry_cost_gas   = rat*[c_e_new_vec1(idx1),c_e_new_vec2(idx2),c_e_new_vec3(idx3)];
+raw_fossil.adopt_cost_coal  = rat*c_of_a;
+raw_fossil.adopt_cost_gas   = rat*[c_a_new_vec1(idx1),c_a_new_vec2(idx2),c_a_new_vec3(idx3)];
+raw_fossil.rho_p_coal   = rho_p_o;
+raw_fossil.rho_p_gas    = rho_p_n;
 raw_fossil.sigma_p_coal = sigma_p_o;
-raw_fossil.sigma_p_gas = sigma_p_n;
+raw_fossil.sigma_p_gas  = sigma_p_n;
 raw_fossil.fuel_penalty = penalty_o;
-terminal_total_measure = raw_fossil.measure_coal(end)+raw_fossil.measure_gas(end);
+terminal_total_measure  = raw_fossil.measure_coal(end)+raw_fossil.measure_gas(end);
 raw_fossil.fallback_elasticity = ...
     (raw_fossil.measure_coal(end)*e_o_eps+raw_fossil.measure_gas(end)*e_n_eps)/max(terminal_total_measure,eps);
 raw_fossil.P_E_grid_norm = P_E_grid_norm;
@@ -489,14 +489,14 @@ switch green_aggregation_phase
         error("green_aggregation_phase must be 1, 2, or 3.");
 end
 
-fossil_paths = build_fossil_green_paths(raw_fossil);
-fossil_paths.alpha = alpha;
-fossil_paths.e_p = e_p;
-fossil_paths.rho = rho;
+fossil_paths        = build_fossil_green_paths(raw_fossil);
+fossil_paths.alpha  = alpha;
+fossil_paths.e_p    = e_p;
+fossil_paths.rho    = rho;
 fossil_paths.exo_exit = exo_exit;
-fossil_paths.d0_gr = d0_gr;
-fossil_paths.d_0 = d_0*(1+d0_gr)^raw_fossil.green_start_index;
-fossil_paths.rat = rat;
+fossil_paths.d0_gr  = d0_gr;
+fossil_paths.d_0    = d_0*(1+d0_gr)^raw_fossil.green_start_index;
+fossil_paths.rat    = rat;
 
 %%% Preserve coal and gas as separate technologies for the three-technology
 %%% fossil-to-green model. Use the primitive parameter paths already passed
@@ -528,51 +528,51 @@ three_tech_paths.common = struct(...
     "fuel_penalty_gas",penalty_n,...
     "demand_penalty",penalty_p);
 
-three_tech_paths.coal = struct;
-three_tech_paths.coal.dist = raw_fossil.dist_coal;
+three_tech_paths.coal       = struct;
+three_tech_paths.coal.dist  = raw_fossil.dist_coal;
 three_tech_paths.coal.entry = raw_fossil.entry_coal;
-three_tech_paths.coal.mu = mu*ones(size(raw_fossil.p_E));
+three_tech_paths.coal.mu    = mu*ones(size(raw_fossil.p_E));
 three_tech_paths.coal.sigma = sigma*ones(size(raw_fossil.p_E));
 three_tech_paths.coal.price = raw_fossil.price_coal;
-three_tech_paths.coal.quantity = raw_fossil.quantity_coal;
-three_tech_paths.coal.e0 = e0_o_path;
-three_tech_paths.coal.elasticity = e_o_eps;
-three_tech_paths.coal.fco = repmat(raw_fossil.fco_coal,1,numel(raw_fossil.p_E));
-three_tech_paths.coal.entry_cost = repmat(raw_fossil.entry_cost_coal,1,numel(raw_fossil.p_E));
-three_tech_paths.coal.adopt_cost = repmat(raw_fossil.adopt_cost_coal,1,numel(raw_fossil.p_E));
+three_tech_paths.coal.quantity      = raw_fossil.quantity_coal;
+three_tech_paths.coal.e0    = e0_o_path;
+three_tech_paths.coal.elasticity    = e_o_eps;
+three_tech_paths.coal.fco   = repmat(raw_fossil.fco_coal,1,numel(raw_fossil.p_E));
+three_tech_paths.coal.entry_cost    = repmat(raw_fossil.entry_cost_coal,1,numel(raw_fossil.p_E));
+three_tech_paths.coal.adopt_cost    = repmat(raw_fossil.adopt_cost_coal,1,numel(raw_fossil.p_E));
 three_tech_paths.coal.rho_p = rho_p_o;
-three_tech_paths.coal.sigma_p = sigma_p_o;
-three_tech_paths.coal.fuel_penalty = penalty_o;
+three_tech_paths.coal.sigma_p       = sigma_p_o;
+three_tech_paths.coal.fuel_penalty  = penalty_o;
 
-three_tech_paths.gas = struct;
-three_tech_paths.gas.dist = raw_fossil.dist_gas;
-three_tech_paths.gas.entry = raw_fossil.entry_gas;
-three_tech_paths.gas.mu = [mu_vec1(idx1),mu_vec2(idx2),mu_vec3(idx3)];
-three_tech_paths.gas.sigma = [sigma_vec1(idx1),sigma_vec2(idx2),sigma_vec3(idx3)];
-three_tech_paths.gas.price = raw_fossil.price_gas;
-three_tech_paths.gas.quantity = raw_fossil.quantity_gas;
-three_tech_paths.gas.e0 = e0_n_path;
+three_tech_paths.gas        = struct;
+three_tech_paths.gas.dist   = raw_fossil.dist_gas;
+three_tech_paths.gas.entry  = raw_fossil.entry_gas;
+three_tech_paths.gas.mu     = [mu_vec1(idx1),mu_vec2(idx2),mu_vec3(idx3)];
+three_tech_paths.gas.sigma  = [sigma_vec1(idx1),sigma_vec2(idx2),sigma_vec3(idx3)];
+three_tech_paths.gas.price  = raw_fossil.price_gas;
+three_tech_paths.gas.quantity   = raw_fossil.quantity_gas;
+three_tech_paths.gas.e0     = e0_n_path;
 three_tech_paths.gas.elasticity = e_n_eps;
-three_tech_paths.gas.fco = repmat(raw_fossil.fco_gas,1,numel(raw_fossil.p_E));
+three_tech_paths.gas.fco    = repmat(raw_fossil.fco_gas,1,numel(raw_fossil.p_E));
 three_tech_paths.gas.entry_cost = raw_fossil.entry_cost_gas;
 three_tech_paths.gas.adopt_cost = raw_fossil.adopt_cost_gas;
-three_tech_paths.gas.rho_p = rho_p_n;
-three_tech_paths.gas.sigma_p = sigma_p_n;
+three_tech_paths.gas.rho_p  = rho_p_n;
+three_tech_paths.gas.sigma_p    = sigma_p_n;
 three_tech_paths.gas.fuel_penalty = penalty_n;
 
 save coal_gas_paths_for_green three_tech_paths
-agg_t = fossil_paths.green_start_index;
-dist_fossil_old = fossil_paths.dist(agg_t,:);
-a_grid_fossil_old = fossil_paths.grid_stock(:,agg_t)';
-a_prob_fossil_old = fossil_paths.prob_entry(:,agg_t)';
-age_g_fossil_old = age_g_mit3;
-p_E_fossil_old = fossil_paths.p_E(agg_t);
-p_e_fossil_old = fossil_paths.price(agg_t);
-fco_fossil_old = fossil_paths.fco(agg_t);
-c_e_fossil_old = fossil_paths.entry_cost(agg_t);
-c_a_fossil_old = fossil_paths.adopt_cost(agg_t);
-rho_p_fossil_old = fossil_paths.rho_p(agg_t);
-sigma_p_fossil_old = fossil_paths.sigma_p(agg_t);
+agg_t               = fossil_paths.green_start_index;
+dist_fossil_old     = fossil_paths.dist(agg_t,:);
+a_grid_fossil_old   = fossil_paths.grid_stock(:,agg_t)';
+a_prob_fossil_old   = fossil_paths.prob_entry(:,agg_t)';
+age_g_fossil_old    = age_g_mit3;
+p_E_fossil_old  = fossil_paths.p_E(agg_t);
+p_e_fossil_old  = fossil_paths.price(agg_t);
+fco_fossil_old  = fossil_paths.fco(agg_t);
+c_e_fossil_old  = fossil_paths.entry_cost(agg_t);
+c_a_fossil_old  = fossil_paths.adopt_cost(agg_t);
+rho_p_fossil_old    = fossil_paths.rho_p(agg_t);
+sigma_p_fossil_old  = fossil_paths.sigma_p(agg_t);
 aggregation_weights = [fossil_paths.stock_weight_coal(agg_t),1-fossil_paths.stock_weight_coal(agg_t)];
 
 save fossil_paths_for_green fossil_paths
@@ -583,7 +583,7 @@ save fossil_old_aggregated_for_green dist_fossil_old a_grid_fossil_old a_prob_fo
 save final_gas_coal_three_phase
 
 ScSz = get(0, 'ScreenSize');
-
+%%
 figure(9)
 plot(cap_share_path,LineWidth=2)
 xlabel('periods into transition'), ylabel('share')
